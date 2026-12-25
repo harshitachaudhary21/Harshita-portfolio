@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Project Editor</title>
+<style>*{box-sizing:border-box}body{background:#101010;color:#F3F0E9;font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:auto;padding:24px}button,label.btn{background:none;color:inherit;border:1px solid #777;border-radius:99px;padding:9px 16px;margin:4px 4px 4px 0;font:inherit;cursor:pointer;display:inline-block}.main{background:#C7F23A!important;color:#101010!important;border-color:#C7F23A!important}
+input,textarea,select{width:100%;margin:4px 0 14px;padding:10px;font:inherit;background:#202020;color:inherit;border:1px solid #444}input[type=checkbox]{width:auto;margin-right:8px}[hidden]{display:none!important}
+#cols{display:grid;grid-template-columns:260px 1fr;gap:28px;margin-top:20px}#list button{display:block;width:100%;text-align:left;border-radius:6px}#list .sel{border-color:#C7F23A}#thumb{width:120px;aspect-ratio:9/16;object-fit:contain;background:#000;display:block;margin-bottom:6px}#msg{color:#C7F23A;min-height:1.5em}@media(max-width:700px){#cols{grid-template-columns:1fr}}</style></head><body>
+<h1>Project Editor</h1>
+<p>1. Open your data. 2. Edit. 3. <b>Export Updated Projects</b>. 4. Upload that projects.json to GitHub. Nothing here changes the live website by itself.</p>
+<label class="btn">Open projects.json<input id="open" type="file" accept=".json" hidden></label><button id="restore" hidden>Restore saved draft</button><button id="save">Save Changes</button><button id="export" class="main">Export Updated Projects</button><p id="msg" role="status"></p>
+<div id="cols" hidden><div><div id="list"></div><button id="add">Add Project</button></div>
+<div><h2 id="head">Edit Project</h2>
+<label>Project title<input id="title"></label>
+<label>Short description<textarea id="description" rows="3"></textarea></label>
+<label>Category<select id="category"></select></label>
+<img id="thumb" alt="Thumbnail preview"><label class="btn">Replace Thumbnail<input id="pic" type="file" accept="image/*" hidden></label><button id="nopic">Remove Thumbnail</button><br><br>
+<label>Video URL (YouTube Unlisted or direct .mp4)<input id="video" placeholder="https://youtu.be/..."></label><button id="revid">Replace Video</button><br><br>
+<label>Video format<select id="format"><option>9:16</option><option>16:9</option><option>4:5</option><option>1:1</option></select></label>
+<label>Detail points, one per line (optional)<textarea id="points" rows="3"></textarea></label>
+<label><input id="published" type="checkbox">Published (visible on the website)</label><br><br>
+<button id="up">Move earlier</button><button id="del">Remove Project</button></div></div>
+<hr><div id="settings" hidden><h2>Contact and showreel</h2><label>Email<input data-k="contact.email"></label><label>LinkedIn link<input data-k="contact.linkedin"></label><label>Instagram link<input data-k="contact.instagram"></label><label>Showreel video URL<input data-k="showreel.video"></label></div>
+<script>
+const $=s=>document.querySelector(s),KEY='portfolioDraft',F=['title','description','category','video','format','points','published'];
+const CATS=['','Promotional video','Ongoing project','Video editing','Motion design','Motion graphics','Typography animation','Graphic transition','3D render','Brand / product promo'];
+const blank=()=>({title:'',description:'',category:'',thumbnail:'',video:'',format:'9:16',published:true});
+let D,i=0,dirty=false;
+const say=t=>$('#msg').textContent=t;
+function load(data){if(!data||!Array.isArray(data.projects))throw 0;D=data;D.contact||={};D.showreel||={};while(D.projects.length<5)D.projects.push(blank());i=0;$('#cols').hidden=$('#settings').hidden=false;
+ document.querySelectorAll('[data-k]').forEach(x=>{const[a,b]=x.dataset.k.split('.');x.value=D[a][b]||'';x.oninput=()=>{D[a][b]=x.value.trim();dirty=true}});draw()}
+function list(){$('#list').replaceChildren(...D.projects.map((p,n)=>{const b=document.createElement('button');b.textContent=`${n+1}. ${p.title||'Empty slot'}${p.published===false?' (unpublished)':''}`;b.className=n===i?'sel':'';b.onclick=()=>{i=n;draw()};return b}))}
+function draw(){const p=D.projects[i];list();$('#head').textContent='Edit Project '+(i+1);
+ $('#category').replaceChildren(...[...new Set([...CATS,p.category||''])].map(c=>new Option(c||'Choose a category',c)));
+ for(const k of F){const x=$('#'+k);if(k==='published')x.checked=p[k]!==false;else x.value=k==='points'?(p[k]||[]).join('\n'):p[k]||(k==='format'?'9:16':'')}
+ $('#thumb').hidden=!p.thumbnail;if(p.thumbnail)$('#thumb').src=/^(data:|https?:)/.test(p.thumbnail)?p.thumbnail:'../'+p.thumbnail}
+for(const k of F)$('#'+k).oninput=e=>{const x=e.target;D.projects[i][k]=k==='published'?x.checked:k==='points'?x.value.split('\n').filter(Boolean):x.value;dirty=true;list()};
+$('#open').onchange=async e=>{try{load(JSON.parse(await e.target.files[0].text()));say('Opened.')}catch{say('That is not a valid projects.json file.')}e.target.value=''};
+$('#pic').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const img=await createImageBitmap(file),s=Math.min(1,960/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;const g=c.getContext('2d');g.fillStyle='#101010';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);D.projects[i].thumbnail=c.toDataURL('image/jpeg',.82);dirty=true;draw();say('Thumbnail replaced.')}catch{say('Please choose a JPG or PNG image.')}e.target.value=''};
+$('#nopic').onclick=()=>{D.projects[i].thumbnail='';dirty=true;draw()};
+$('#revid').onclick=()=>{$('#video').value='';D.projects[i].video='';dirty=true;$('#video').focus();say('Paste the new video link.')};
+$('#add').onclick=()=>{let n=D.projects.findIndex(p=>!p.title);if(n<0)n=D.projects.push(blank())-1;i=n;dirty=true;draw();$('#title').focus();say('Type a title. A project needs one to appear.')};
+$('#del').onclick=()=>{if(!confirm('Remove this project?'))return;D.projects.splice(i,1);while(D.projects.length<5)D.projects.push(blank());i=Math.min(i,D.projects.length-1);dirty=true;draw()};
+$('#up').onclick=()=>{if(!i)return;[D.projects[i-1],D.projects[i]]=[D.projects[i],D.projects[i-1]];i--;dirty=true;draw()};
+$('#save').onclick=()=>{if(!D)return say('Open projects.json first.');try{localStorage.setItem(KEY,JSON.stringify(D));say('Draft saved in this browser only. Export to publish it.')}catch{say('The browser could not save a draft. Use Export instead.')}};
+$('#export').onclick=()=>{if(!D)return say('Open projects.json first.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='projects.json';a.click();dirty=false;say('Downloaded. Now upload projects.json to GitHub to replace the old one.')};
+try{if(localStorage.getItem(KEY))$('#restore').hidden=false}catch{}
+$('#restore').onclick=()=>{try{load(JSON.parse(localStorage.getItem(KEY)));say('Draft restored.')}catch{say('No readable draft.')}};
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+fetch('../projects.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{if(!D){load(d);say('Loaded the current projects.')}}).catch(()=>say('Press "Open projects.json" and choose the file in your portfolio folder.'));
+</script></body></html>
