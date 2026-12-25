@@ -1,0 +1,63 @@
+{
+  "contact": {
+    "email": "harshitachoudhhary200@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/harshitachaudhary21",
+    "instagram": "https://www.instagram.com/harshitachoudhary.200"
+  },
+  "portrait": "",
+  "showreel": {
+    "video": "",
+    "thumbnail": ""
+  },
+  "projects": [
+    {
+      "title": "Food Promotional Reel",
+      "category": "Promotional video",
+      "thumbnail": "",
+      "video": "",
+      "description": "A promotional food video built from food visuals, typography, transitions and promotional storytelling.",
+      "format": "9:16",
+      "published": true
+    },
+    {
+      "title": "Skill Showcase: Video Editing",
+      "category": "Ongoing project",
+      "thumbnail": "",
+      "video": "",
+      "description": "An ongoing project exploring different video editing techniques.",
+      "points": [
+        "Color grading and correction: dress colour transformations using masking and colour adjustments.",
+        "Masking: multiple car footage arrangements, masking techniques and creative transitions."
+      ],
+      "format": "9:16",
+      "published": true
+    },
+    {
+      "title": "Testimonial Video",
+      "category": "Video editing",
+      "thumbnail": "",
+      "video": "",
+      "description": "An edited testimonial-style video.",
+      "format": "9:16",
+      "published": true
+    },
+    {
+      "title": "Graphic Transition & Text Reel",
+      "category": "Motion design",
+      "thumbnail": "",
+      "video": "",
+      "description": "A reel of graphic transitions and text animation.",
+      "format": "16:9",
+      "published": true
+    },
+    {
+      "title": "",
+      "category": "",
+      "thumbnail": "",
+      "video": "",
+      "description": "",
+      "format": "9:16",
+      "published": true
+    }
+  ]
+}
