@@ -16,14 +16,15 @@ input,textarea,select{width:100%;margin:4px 0 14px;padding:10px;font:inherit;bac
 <label>Detail points, one per line (optional)<textarea id="points" rows="3"></textarea></label>
 <label><input id="published" type="checkbox">Published (visible on the website)</label><br><br>
 <button id="up">Move earlier</button><button id="del">Remove Project</button></div></div>
-<hr><div id="settings" hidden><h2>Contact and showreel</h2><label>Email<input data-k="contact.email"></label><label>LinkedIn link<input data-k="contact.linkedin"></label><label>Instagram link<input data-k="contact.instagram"></label><label>Showreel video URL<input data-k="showreel.video"></label></div>
+<hr><div id="settings" hidden><p>Hero photos are changed on GitHub: see README.md.</p><h2>Contact and showreel</h2><label>Email<input data-k="contact.email"></label><label>LinkedIn link<input data-k="contact.linkedin"></label><label>Instagram link<input data-k="contact.instagram"></label><label>Showreel video URL<input data-k="showreel.video"></label></div>
 <script>
 const $=s=>document.querySelector(s),KEY='portfolioDraft',F=['title','description','category','video','format','points','published'];
 const CATS=['','Promotional video','Ongoing project','Video editing','Motion design','Motion graphics','Typography animation','Graphic transition','3D render','Brand / product promo'];
 const blank=()=>({title:'',description:'',category:'',thumbnail:'',video:'',format:'9:16',published:true});
 let D,i=0,dirty=false;
 const say=t=>$('#msg').textContent=t;
-function load(data){if(!data||!Array.isArray(data.projects))throw 0;D=data;D.contact||={};D.showreel||={};while(D.projects.length<5)D.projects.push(blank());i=0;$('#cols').hidden=$('#settings').hidden=false;
+const OLD={'https://www.instagram.com/harshitachoudhary.200':'https://www.instagram.com/harshitachaudhary.200/','https://www.linkedin.com/in/harshitachaudhary21':'https://www.linkedin.com/in/harshitachaudhary21/'};
+function load(data){if(!data||!Array.isArray(data.projects))throw 0;D=data;D.contact||={};for(const k in D.contact)D.contact[k]=OLD[D.contact[k]]||D.contact[k];D.showreel||={};D.carousel||=[];while(D.projects.length<5)D.projects.push(blank());i=0;$('#cols').hidden=$('#settings').hidden=false;
  document.querySelectorAll('[data-k]').forEach(x=>{const[a,b]=x.dataset.k.split('.');x.value=D[a][b]||'';x.oninput=()=>{D[a][b]=x.value.trim();dirty=true}});draw()}
 function list(){$('#list').replaceChildren(...D.projects.map((p,n)=>{const b=document.createElement('button');b.textContent=`${n+1}. ${p.title||'Empty slot'}${p.published===false?' (unpublished)':''}`;b.className=n===i?'sel':'';b.onclick=()=>{i=n;draw()};return b}))}
 function draw(){const p=D.projects[i];list();$('#head').textContent='Edit Project '+(i+1);

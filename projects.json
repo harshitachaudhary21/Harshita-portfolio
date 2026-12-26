@@ -1,8 +1,15 @@
 {
+  "workText": {
+    "heading": "Selected work",
+    "comingSoon": "Coming soon",
+    "noImage": "Thumbnail coming soon",
+    "noVideo": "Video coming soon",
+    "viewLabel": "View project"
+  },
   "contact": {
     "email": "harshitachoudhhary200@gmail.com",
-    "linkedin": "https://www.linkedin.com/in/harshitachaudhary21",
-    "instagram": "https://www.instagram.com/harshitachoudhary.200"
+    "linkedin": "https://www.linkedin.com/in/harshitachaudhary21/",
+    "instagram": "https://www.instagram.com/harshitachaudhary.200/"
   },
   "portrait": "",
   "showreel": {

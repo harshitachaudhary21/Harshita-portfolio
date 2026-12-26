@@ -1,34 +1,47 @@
-# Your portfolio: simple guide
+# Harshita Chaudhary: portfolio guide
 
-All projects, contact links and the showreel link live in **projects.json**.
+Netlify settings stay as they are: no build command, publish directory `./`.
+Every time you **Commit changes** on GitHub, Netlify publishes the site again.
 
-## Open the editor
-Easiest: visit `https://your-site-address/admin/project-editor.html`. It loads your current projects.
-On your computer: double-click `admin/project-editor.html`, then press **Open projects.json**. Always open your newest copy.
+## Change a hero wheel photo
+1. Name your photo exactly like the one it replaces: `carousel-01.jpg` to `carousel-06.jpg` (small letters, `.jpg`).
+2. In GitHub open `assets/images`, press **Add file > Upload files**, drop the photo in, **Commit changes**.
 
-## Add, replace, remove
-- **Add:** press **Add Project**, type a title (required), description and category.
-- **Edit:** click a project in the list and change the fields.
-- **Replace thumbnail:** press **Replace Thumbnail** and pick an image (vertical 9:16 looks best). It is stored inside projects.json, so there is nothing else to upload.
-- **Replace video:** press **Replace Video**, paste the new link, choose its **Video format**.
-- **Hide:** untick **Published**. The details are kept in the file.
-- **Remove:** press **Remove Project**. The site fills spare places with "Coming soon".
+Square photos (about 900 x 900, under 500 KB) with the subject in the middle work best.
 
-**Save Changes** keeps a draft in this browser only. **Export Updated Projects** downloads the file you publish. If it is named `projects (1).json`, rename it to `projects.json`.
+## Add your About portrait
+Upload a photo to `assets/images/profile`, then in `projects.json` add `"portrait": "assets/images/profile/me.jpg",` on a new line after the first `{`.
 
-## Videos
-- **YouTube:** upload, set visibility to **Unlisted** (not Private), allow embedding, copy the link.
-- **MP4:** use a direct link ending in `.mp4`. For a small file, upload it to `assets/videos` in GitHub and enter `assets/videos/name.mp4` (GitHub's website upload limit is 25 MB).
+## Change your projects (`projects.json`)
+In GitHub open `projects.json`, press the **pencil** icon, edit, then **Commit changes**.
+One project looks like this:
 
-## Publish
-1. Open your repository on github.com, at the folder that contains `index.html`.
-2. **Add file > Upload files**, drag in your new `projects.json`, then **Commit changes**. It replaces the old one.
-3. If Netlify is connected to the repository, it redeploys by itself. Check **Deploys** in Netlify, then refresh your site.
+```json
+{
+  "title": "Food Promotional Reel",
+  "category": "Promotional video",
+  "description": "Short description here.",
+  "thumbnail": "assets/images/projects/food.jpg",
+  "video": "",
+  "format": "9:16",
+  "published": true
+}
+```
 
-Not connected? In Netlify: **Add new project > Import an existing project > GitHub**, pick the repository, leave the build command empty, publish directory `/`.
-If you use drag-and-drop deploys instead, put the new projects.json in your folder and drag the whole folder onto your site's **Deploys** page.
+- **Name, description, label:** change the words between the quotes after `title`, `description` or `category`.
+- **Image:** upload a 9:16 picture to `assets/images/projects`, then put its path in `thumbnail`. To replace it later, upload a picture with the same name.
+- **Video:** paste a YouTube Unlisted or `.mp4` link into `video`.
+- **Add:** copy a whole project from `{` to `}`, paste it before the closing `]`, and put a comma between projects.
+- **Remove:** delete from its `{` to its `}`, plus one neighbouring comma.
+- **Order:** cut a whole project and paste it higher or lower. The top one shows first.
+- **Hide:** set `published` to `false`.
+- **Section wording:** edit the lines under `workText`.
 
-## Good to know
-- Export alone does not change the live site. Automatic publishing would need a sign-in service or access token, which this site does not use.
-- The editor page is public, but it cannot change your website. Unpublished entries are hidden on the page, yet anyone can read them in projects.json and in a public repository, so keep private work out of it.
-- Double-clicking `index.html` cannot read projects.json by itself: use the file chooser shown in the Work section.
+A project needs a `title` to appear. While there are fewer than five, "Coming soon" cards fill the spaces.
+No comma goes after the last item. If the Work section says projects.json could not be read, check commas and quote marks, or restore the earlier version from the file's **History**.
+
+You can also use the form at `your-site-address/admin/project-editor.html`, export, and upload the new `projects.json`.
+
+## Check that Netlify published
+In Netlify open your site, then **Deploys**. The newest entry should show your commit message and **Published**.
+Then refresh the site with **Ctrl + F5**.
