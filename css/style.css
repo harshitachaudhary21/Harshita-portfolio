@@ -237,9 +237,7 @@ dialog{width:min(1220px,96vw);max-height:96svh;padding:20px 28px}#close{margin-b
 /* Hero photo wheel */
 .carousel{position:absolute;right:8px;top:calc(50% + 30px);translate:0 -50%;width:min(46vw,80svh)}
 .carousel svg{display:block;width:100%;height:auto;overflow:visible}
-.slice .edge{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
-.slice.active{filter:drop-shadow(0 6px 10px #000c)}.slice.active .edge{stroke-width:2;stroke-opacity:1}
-.pointer{fill:none;stroke:var(--lime);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.photo{filter:drop-shadow(0 6px 10px #000a)}.hole{filter:drop-shadow(0 4px 8px #000c)}
 @media(min-width:901px){.hero .intro{max-width:calc(100% - min(46vw,80svh))}}
 @media(max-width:900px){.carousel{position:relative;right:auto;top:auto;translate:none;width:min(480px,100%);margin:0 auto 24px}}
 .carousel{z-index:1}

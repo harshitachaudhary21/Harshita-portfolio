@@ -61,49 +61,37 @@ const spy=()=>{$('header').classList.toggle('solid',scrollY>20);let now='home';d
   if(on){$('#ind').style.width=a.offsetWidth+'px';$('#ind').style.transform=`translateX(${a.offsetLeft}px)`}})};
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);document.fonts.ready.then(spy);spy();
 
-// Circular photo wheel: photo paths come from data-images on #car
+// Circular photo collage: 8 equal cards orbit clockwise and stay upright
 (function(){
-  const box=$('#car'),photos=box.dataset.images.split(',').map(x=>x.trim()).filter(Boolean),N=photos.length;
-  if(!N)return;
-  const NS='http://www.w3.org/2000/svg',R=100,r=44,MID=72,FRONT=90,SECONDS_PER_PHOTO=5,step=360/N,half=Math.min(step/2,179);
+  const box=$('#car'),photos=box.dataset.images.split(',').map(x=>x.trim()),N=photos.length;
+  const NS='http://www.w3.org/2000/svg',SIZE=172,RADIUS=190,SECONDS_PER_TURN=40,TILT=[-3,2,-2,3,2,4,5,-4];
   const make=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent?.append(e);return e};
-  const at=(rad,deg)=>[rad*Math.cos(deg*Math.PI/180),rad*Math.sin(deg*Math.PI/180)];
-  const svg=make('svg',{viewBox:'-136 -136 272 272',role:'img','aria-label':'Rotating wheel of photographs'},box);
-  function wedge(a){
-    const gap=rad=>N>1?Math.asin(2.5/rad)*180/Math.PI:0,o=half-gap(R),i=half-gap(r),big=2*o>180?1:0;
-    return `M${at(R,a-o)}A${R} ${R} 0 ${big} 1 ${at(R,a+o)}L${at(r,a+i)}A${r} ${r} 0 ${big} 0 ${at(r,a-i)}Z`;
-  }
-  const size=N<5?210:112;
-  const parts=photos.map((src,n)=>{
-    const g=make('g',{class:'slice'},svg),clip=make('path',{},make('clipPath',{id:'wedge'+n},g)),inner=make('g',{'clip-path':`url(#wedge${n})`},g);
-    const img=make('image',{href:src,width:size,height:size,preserveAspectRatio:'xMidYMid slice'},inner),shade=make('path',{fill:'#101010'},g),edge=make('path',{class:'edge'},g);
-    return {g,clip,img,shade,edge};
+  const square={x:-SIZE/2,y:-SIZE/2,width:SIZE,height:SIZE,rx:18};
+  const svg=make('svg',{viewBox:'-310 -310 620 620',role:'img','aria-label':'Rotating circle of eight photographs'},box);
+  const defs=make('defs',{},svg);
+  make('rect',square,make('clipPath',{id:'cardShape'},defs));
+  // lets the first card sit on top of the last one, so the overlap runs evenly all the way round
+  const mask=make('mask',{id:'wrapOverlap',maskUnits:'userSpaceOnUse',x:-310,y:-310,width:620,height:620},defs);
+  make('rect',{x:-310,y:-310,width:620,height:620,fill:'#fff'},mask);
+  const hole=make('rect',{...square,class:'hole'},mask);
+  const cards=photos.map((src,n)=>{
+    const layer=make('g',n===N-1?{mask:'url(#wrapOverlap)'}:{},svg),card=make('g',{class:'photo'},layer),inner=make('g',{'clip-path':'url(#cardShape)'},card);
+    make('rect',{...square,fill:'#242422'},inner);
+    make('image',{href:src,x:-SIZE/2,y:-SIZE/2,width:SIZE,height:SIZE,preserveAspectRatio:'xMidYMid slice'},inner);
+    return card;
   });
-  const arrow=make('path',{class:'pointer',d:'M-6 5L0 -2L6 5'},svg);
-  let turn=0,last,arrowAt=FRONT,active=-1;
-  const near=d=>((d%360)+540)%360-180;
-  function draw(dt){
-    let best=0,bestD=999,lift=0;
-    parts.forEach((p,n)=>{
-      const a=FRONT-n*step+turn,d=Math.abs(near(a-FRONT));
-      let h=Math.max(0,Math.min(1,(half-d)/(half*.6)));h=h*h*(3-2*h);
-      if(d<bestD){bestD=d;best=n;lift=h}
-      const path=wedge(a),[x,y]=at(N>1?MID:0,a),s=1+.14*h,[dx,dy]=at(6*h,a);
-      p.clip.setAttribute('d',path);p.shade.setAttribute('d',path);p.edge.setAttribute('d',path);
-      p.img.setAttribute('x',x-size/2);p.img.setAttribute('y',y-size/2);
-      p.shade.setAttribute('opacity',.38*(1-h));
-      p.g.setAttribute('transform',`translate(${x+dx} ${y+dy}) scale(${s}) translate(${-x} ${-y})`);
+  let turn=0,last;
+  function draw(){
+    cards.forEach((card,n)=>{
+      const a=(-101+n*360/N+turn)*Math.PI/180,place=`translate(${RADIUS*Math.cos(a)} ${RADIUS*Math.sin(a)}) rotate(${TILT[n%TILT.length]})`;
+      card.setAttribute('transform',place);if(!n)hole.setAttribute('transform',place);
     });
-    if(best!==active){active=best;parts.forEach((p,n)=>p.g.classList.toggle('active',n===best));svg.append(parts[best].g,arrow)}
-    arrowAt+=near(FRONT-best*step+turn-arrowAt)*Math.min(1,dt*9);
-    const[x,y]=at(MID+(R-MID)*(1+.14*lift)+6*lift+12,arrowAt);
-    arrow.setAttribute('transform',`translate(${x} ${y}) rotate(${arrowAt-90})`);
   }
-  draw(1);
+  draw();
   const still=matchMedia('(prefers-reduced-motion:reduce)');
   requestAnimationFrame(function tick(now){
     const dt=Math.min(.05,(now-(last??now))/1000);last=now;
-    if(!still.matches){turn=(turn+dt*step/SECONDS_PER_PHOTO)%360;draw(dt)}
+    if(!still.matches){turn=(turn+dt*360/SECONDS_PER_TURN)%360;draw()}
     requestAnimationFrame(tick);
   });
 })();
