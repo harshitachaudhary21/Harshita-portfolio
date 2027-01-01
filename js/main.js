@@ -61,33 +61,22 @@ const spy=()=>{$('header').classList.toggle('solid',scrollY>20);let now='home';d
   if(on){$('#ind').style.width=a.offsetWidth+'px';$('#ind').style.transform=`translateX(${a.offsetLeft}px)`}})};
 addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);document.fonts.ready.then(spy);spy();
 
-// Circular photo collage: 8 equal cards orbit clockwise and stay upright
+// 3D photo wheel: 8 photos travel clockwise, each angled by where it is on the circle
 (function(){
-  const box=$('#car'),photos=box.dataset.images.split(',').map(x=>x.trim()),N=photos.length;
-  const NS='http://www.w3.org/2000/svg',SIZE=172,RADIUS=190,SECONDS_PER_TURN=40,TILT=[-3,2,-2,3,2,4,5,-4];
-  const make=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent?.append(e);return e};
-  const square={x:-SIZE/2,y:-SIZE/2,width:SIZE,height:SIZE,rx:18};
-  const svg=make('svg',{viewBox:'-310 -310 620 620',role:'img','aria-label':'Rotating circle of eight photographs'},box);
-  const defs=make('defs',{},svg);
-  make('rect',square,make('clipPath',{id:'cardShape'},defs));
-  // lets the first card sit on top of the last one, so the overlap runs evenly all the way round
-  const mask=make('mask',{id:'wrapOverlap',maskUnits:'userSpaceOnUse',x:-310,y:-310,width:620,height:620},defs);
-  make('rect',{x:-310,y:-310,width:620,height:620,fill:'#fff'},mask);
-  const hole=make('rect',{...square,class:'hole'},mask);
-  const cards=photos.map((src,n)=>{
-    const layer=make('g',n===N-1?{mask:'url(#wrapOverlap)'}:{},svg),card=make('g',{class:'photo'},layer),inner=make('g',{'clip-path':'url(#cardShape)'},card);
-    make('rect',{...square,fill:'#242422'},inner);
-    make('image',{href:src,x:-SIZE/2,y:-SIZE/2,width:SIZE,height:SIZE,preserveAspectRatio:'xMidYMid slice'},inner);
-    return card;
-  });
-  let turn=0,last;
+  const box=$('#car'),photos=box.dataset.images.split(',').map(x=>x.trim());
+  const SECONDS_PER_TURN=36,TWIST=-27,LEAN=16,TILT=[-3,2,-2,3,2,4,5,-4];
+  const ring=el('div',{className:'ring',role:'img',ariaLabel:'Rotating 3D wheel of eight photographs'});
+  const cards=photos.map(src=>el('div',{className:'photo'},el('img',{src,alt:'',draggable:false})));
+  ring.append(...cards);box.replaceChildren(ring);
+  let turn=0,last,width=0;
   function draw(){
     cards.forEach((card,n)=>{
-      const a=(-101+n*360/N+turn)*Math.PI/180,place=`translate(${RADIUS*Math.cos(a)} ${RADIUS*Math.sin(a)}) rotate(${TILT[n%TILT.length]})`;
-      card.setAttribute('transform',place);if(!n)hole.setAttribute('transform',place);
+      const a=(-101+n*360/cards.length+turn)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+      card.style.transform=`translate3d(${c*width*.272}px,${s*width*.262}px,0) rotate3d(${c},${s},0,${TWIST}deg) rotate3d(${-s},${c},0,${LEAN}deg) rotateZ(${TILT[n%8]}deg) scale(${1+.1*s})`;
+      card.style.filter=`brightness(${.9+.14*s})`;
     });
   }
-  draw();
+  new ResizeObserver(()=>{width=ring.clientWidth;ring.style.perspective=width*1.25+'px';draw()}).observe(ring);
   const still=matchMedia('(prefers-reduced-motion:reduce)');
   requestAnimationFrame(function tick(now){
     const dt=Math.min(.05,(now-(last??now))/1000);last=now;
